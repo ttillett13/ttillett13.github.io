@@ -329,40 +329,17 @@
   <script src="js/resume.min.js"></script>
 
   <script>
-  async function loadLatestVideo() {
-    const channelID = "UCL40kYDDD_XNQrg7mUJy28A";
+  const channelID = "UCL40kYDDD_XNQrg7mUJy28A";
+  // Replace "UC" at the start with "UU" to get the channel's automatic Uploads playlist
+  const uploadsPlaylistID = "UU" + channelID.slice(2);
 
-    // Built safely using the URL API so paths stay intact
-    const feedURL = new URL("https://youtube.com");
-    feedURL.pathname = "/feeds/videos.xml";
-    feedURL.searchParams.set("channel_id", channelID);
+  const embedURL = new URL("https://" + "youtube.com");
+  embedURL.pathname = "/embed/videoseries";
+  embedURL.searchParams.set("list", uploadsPlaylistID);
+  embedURL.searchParams.set("controls", "0");
+  embedURL.searchParams.set("rel", "0");
 
-    const proxyURL = new URL("https://api.allorigins.win");
-    proxyURL.pathname = "/get";
-    proxyURL.searchParams.set("url", feedURL.toString());
-
-    try {
-      const response = await fetch(proxyURL);
-      const data = await response.json();
-
-      const parser = new DOMParser();
-      const xmlDoc = parser.parseFromString(data.contents, "text/xml");
-
-      const videoIdElement = xmlDoc.getElementsByTagName("yt:videoId")[0];
-
-      if (videoIdElement) {
-        const videoId = videoIdElement.textContent;
-        const iframe = document.getElementById("youtube_video");
-        iframe.src = `https://youtube.com{videoId}?controls=0&rel=0`;
-      } else {
-        console.error("No videos found in this channel's feed.");
-      }
-    } catch (error) {
-      console.error("Error fetching YouTube feed:", error);
-    }
-  }
-
-  loadLatestVideo();
+  document.getElementById("youtube_video").src = embedURL.toString();
 </script>
 </body>
 
