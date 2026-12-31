@@ -129,7 +129,6 @@
           <iframe width="560" height="315" src="https://www.youtube.com/embed/iTTnY6NabAk" frameborder="0"
                   allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe> -->
 
-          <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
           <iframe id="youtube_video" width="600" height="340" allowfullscreen></iframe>
 
         </ul>
@@ -330,14 +329,41 @@
   <script src="js/resume.min.js"></script>
 
   <script>
+  async function loadLatestVideo() {
     const channelID = "UCL40kYDDD_XNQrg7mUJy28A";
-    const reqURL = "https://www.youtube.com/feeds/videos.xml?channel_id=";
-    $.getJSON("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(reqURL)+channelID, function(data) {
-      const link = data.items[0]["link"];
-      const id = link.slice(link.indexOf("=") + 1);
-      $("#youtube_video").attr("src","https://youtube.com/embed/"+id + "?controls=0&showinfo=0&rel=0");
-      });
-  </script>
+
+    // Built safely using the URL API so paths stay intact
+    const feedURL = new URL("https://youtube.com");
+    feedURL.pathname = "/feeds/videos.xml";
+    feedURL.searchParams.set("channel_id", channelID);
+
+    const proxyURL = new URL("https://api.allorigins.win");
+    proxyURL.pathname = "/get";
+    proxyURL.searchParams.set("url", feedURL.toString());
+
+    try {
+      const response = await fetch(proxyURL);
+      const data = await response.json();
+
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(data.contents, "text/xml");
+
+      const videoIdElement = xmlDoc.getElementsByTagName("yt:videoId")[0];
+
+      if (videoIdElement) {
+        const videoId = videoIdElement.textContent;
+        const iframe = document.getElementById("youtube_video");
+        iframe.src = `https://youtube.com{videoId}?controls=0&rel=0`;
+      } else {
+        console.error("No videos found in this channel's feed.");
+      }
+    } catch (error) {
+      console.error("Error fetching YouTube feed:", error);
+    }
+  }
+
+  loadLatestVideo();
+</script>
 </body>
 
 </html>
