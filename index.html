@@ -334,7 +334,8 @@
   const uploadsPlaylistID = "UU" + channelID.slice(2);
 
   const embedURL = new URL("https://" + "youtube.com");
-  embedURL.pathname = "/embed/videoseries";
+  embedURL.pathname = "/embed";
+  embedURL.searchParams.set("listType", "playlist");
   embedURL.searchParams.set("list", uploadsPlaylistID);
   embedURL.searchParams.set("controls", "0");
   embedURL.searchParams.set("rel", "0");
